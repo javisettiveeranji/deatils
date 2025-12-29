@@ -1,0 +1,227 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+:root {
+    --accent: #7c3aed; /* Purple */
+    --accent-light: #a78bfa;
+    --glass: rgba(255, 255, 255, 0.7);
+    --text: #1e1b4b; /* Dark Purple-Blue */
+    --bg-dark: #0f172a; /* Dark Blue */
+    --success: #22c55e;
+    --error: #ef4444;
+}
+
+/* Universal styles & Font Reset */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+body {
+    background: var(--bg-dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    color: var(--text); /* Default text color */
+}
+
+/* Animated Background Blobs */
+.bg-blobs { position: fixed; width: 100%; height: 100%; z-index: -1; }
+.blob {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: var(--accent);
+    filter: blur(80px);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: move 20s infinite alternate;
+}
+.blob:last-child { background: #3b82f6; right: 0; bottom: 0; animation-delay: -5s; }
+
+@keyframes move {
+    from { transform: translate(-10%, -10%); }
+    to { transform: translate(20%, 20%); }
+}
+
+/* Main Container and Glass Shell */
+.container { width: 95%; max-width: 1000px; padding: 20px; }
+.glass-shell {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr; /* Form takes 1 part, Preview takes 1.2 parts */
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 24px;
+    overflow: hidden; /* Ensures blobs don't leak out of rounded corners */
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); /* Stronger shadow for depth */
+}
+
+/* Form Side Styling */
+.form-side { padding: 40px; background: rgba(255,255,255,0.4); }
+.header h2 { font-size: 2rem; color: var(--text); margin-bottom: 8px; }
+.header p { color: #64748b; font-size: 0.95rem; margin-bottom: 30px; }
+
+/* Input Group Styling */
+.input-group {
+    position: relative;
+    margin-bottom: 15px;
+}
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 1.1rem;
+}
+input, textarea {
+    width: 100%;
+    padding: 12px 12px 12px 45px; /* Left padding for icon */
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    background: white;
+    font-size: 14px;
+    transition: all 0.3s ease; /* Smooth transition for focus */
+    color: var(--text);
+}
+textarea {
+    padding: 15px; /* No icon in textarea */
+    height: 100px;
+    margin-bottom: 20px;
+    resize: vertical; /* Allow vertical resizing */
+}
+input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1); /* Subtle glow on focus */
+}
+input::placeholder, textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+button i { font-size: 1.2rem; }
+button:hover { background: var(--text); transform: translateY(-2px); }
+
+.secondary-btn {
+    margin-top: 10px;
+    background: var(--bg-dark); /* Darker background for secondary button */
+}
+.secondary-btn:hover { background: var(--accent); }
+
+
+/* Profile Card Preview */
+.preview-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: rgba(255,255,255,0.2); /* Slightly darker glass background */
+}
+.profile-card {
+    width: 100%;
+    max-width: 350px; /* Constrain card width for better aesthetics */
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Springy transition */
+}
+.avatar-wrapper {
+    position: relative;
+    width: 80px; height: 80px;
+    margin: 0 auto 15px;
+}
+.avatar-glow {
+    position: absolute;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #3b82f6);
+    filter: blur(10px);
+    opacity: 0.6;
+}
+.avatar-main {
+    position: relative; /* Above the glow */
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent), #3b82f6);
+    color: white;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 2rem;
+    font-weight: 800;
+}
+.profile-card h1 {
+    font-size: 1.8rem;
+    color: var(--text);
+    margin-bottom: 5px;
+}
+.role-tag {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 5px 0 15px;
+}
+.contact-info {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+.contact-info i {
+    margin-right: 5px;
+    color: var(--accent-light);
+}
+.bio-text {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    justify-content: center;
+}
+.skill-badge {
+    background: #f1f5f9; /* Light grey background */
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap; /* Prevent skill names from breaking */
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .glass-shell {
+        grid-template-columns: 1fr; /* Stack columns on smaller screens */
+        border-radius: 12px;
+    }
+    .form-side, .preview-side { padding: 30px; }
+    .profile-card { max-width: 100%; }
+    .header h2 { font-size: 1.7rem; }
+    button { padding: 12px; font-size: 0.9rem; }
+}
+
+@media (max-width: 480px) {
+    .form-side, .preview-side { padding: 20px; }
+    .profile-card h1 { font-size: 1.5rem; }
+    .avatar-main { width: 70px; height: 70px; font-size: 1.8rem; }
+}

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProPulse // Identity Builder</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --glass: rgba(255, 255, 255, 0.7);
+            --text: #1e1b4b;
+            --bg-dark: #0f172a;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            color: var(--text);
+        }
+
+        .bg-blobs { position: fixed; width: 100%; height: 100%; z-index: -1; }
+        .blob {
+            position: absolute;
+            width: 400px; height: 400px;
+            background: var(--accent);
+            filter: blur(80px);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: move 20s infinite alternate;
+        }
+        .blob:last-child { background: #3b82f6; right: 0; bottom: 0; animation-delay: -5s; }
+
+        @keyframes move {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(20%, 20%); }
+        }
+
+        .container { width: 95%; max-width: 1000px; padding: 20px; }
+        .glass-shell {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .form-side { padding: 40px; background: rgba(255,255,255,0.4); }
+        .header h2 { font-size: 2rem; color: var(--text); margin-bottom: 8px; }
+        .header p { color: #64748b; font-size: 0.95rem; margin-bottom: 30px; }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 12px;
+            background: white;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            color: var(--text);
+        }
+        textarea {
+            padding: 15px;
+            height: 100px;
+            margin-bottom: 20px;
+            resize: vertical;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        button:hover { background: var(--text); transform: translateY(-2px); }
+
+        .secondary-btn {
+            margin-top: 10px;
+            background: var(--bg-dark);
+        }
+        .secondary-btn:hover { background: var(--accent); }
+
+        .preview-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: rgba(255,255,255,0.2);
+        }
+        .profile-card {
+            width: 100%;
+            max-width: 350px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .avatar-wrapper {
+            position: relative;
+            width: 80px; height: 80px;
+            margin: 0 auto 15px;
+        }
+        .avatar-glow {
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #3b82f6);
+            filter: blur(10px);
+            opacity: 0.6;
+        }
+        .avatar-main {
+            position: relative;
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, var(--accent), #3b82f6);
+            color: white;
+            border-radius: 50%;
+            display: grid; place-items: center;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+        .profile-card h1 { font-size: 1.8rem; color: var(--text); margin-bottom: 5px; }
+        .role-tag { color: var(--accent); font-weight: 600; font-size: 0.9rem; margin: 5px 0 15px; }
+        .contact-info { font-size: 0.9rem; color: #64748b; margin-bottom: 20px; }
+        .bio-text { font-size: 0.9rem; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; justify-content: center; }
+        .skill-badge { background: #f1f5f9; color: var(--text); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .glass-shell { grid-template-columns: 1fr; border-radius: 12px; }
+            .form-side, .preview-side { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob"></div>
+        <div class="blob"></div>
+    </div>
+
+    <div class="container">
+        <div class="glass-shell">
+            <aside class="form-side">
+                <div class="header">
+                    <h2>Create Profile</h2>
+                    <p>Enter details to send them to my email.</p>
+                </div>
+
+                <form id="profileForm">
+                    <div class="input-group">
+                        <i class="ph ph-user"></i>
+                        <input type="text" id="userName" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="ph ph-envelope"></i>
+                        <input type="email" id="userEmail" placeholder="Your Email Address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="ph ph-briefcase"></i>
+                        <input type="text" id="userRole" placeholder="Current studying year">
+                    </div>
+                    <div class="input-group">
+                        <i class="ph ph-code"></i>
+                        <input type="text" id="userSkills" placeholder="Skills (React, JS, CSS...)">
+                    </div>
+                    <textarea id="userBio" placeholder="Tell your story..."></textarea>
+                    
+                    <button type="button" id="saveBtn" onclick="saveData()">
+                        <span>Save Locally</span>
+                        <i class="ph ph-floppy-disk"></i>
+                    </button>
+                    <button type="button" id="emailBtn" onclick="sendEmailWithPDF()" class="secondary-btn">
+                        <span>Send Details to Admin</span>
+                        <i class="ph ph-paper-plane-tilt"></i>
+                    </button>
+                </form>
+            </aside>
+
+            <main class="preview-side">
+                <div class="profile-card" id="card">
+                    <div class="card-inner">
+                        <div class="avatar-wrapper">
+                            <div class="avatar-glow"></div>
+                            <div id="pInitial" class="avatar-main">?</div>
+                        </div>
+                        <h1 id="pName">Your Name</h1>
+                        <p id="pRole" class="role-tag">Professional Role</p>
+                        <div class="contact-info">
+                            <span id="pEmail"><i class="ph ph-at"></i> hello@world.com</span>
+                        </div>
+                        <p id="pBio" class="bio-text">Your bio will appear here.</p>
+                        <div class="skills-grid" id="pSkills"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const fields = ['userName', 'userEmail', 'userRole', 'userSkills', 'userBio'];
+
+        // --- 1. EmailJS Initialization ---
+        // REPLACE "your_public_key" with your actual EmailJS Public Key
+        (function() {
+            emailjs.init("CDpWToR2ng3J9gJC7"); 
+        })();
+
+        // --- 2. Real-time Preview Sync ---
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => {
+                    syncPreview();
+                    const card = document.getElementById('card');
+                    card.style.transform = 'scale(1.02)';
+                    setTimeout(() => card.style.transform = 'scale(1)', 150);
+                });
+            }
+        });
+
+        function syncPreview() {
+            const val = (id) => document.getElementById(id)?.value || '';
+            document.getElementById('pName').textContent = val('userName') || "Your Name";
+            document.getElementById('pRole').textContent = val('userRole') || "Professional Role";
+            document.getElementById('pEmail').innerHTML = `<i class="ph ph-at"></i> ${val('userEmail') || 'hello@world.com'}`;
+            document.getElementById('pBio').textContent = val('userBio') || "Your professional bio will appear here...";
+            
+            const name = val('userName');
+            document.getElementById('pInitial').textContent = name ? name.charAt(0).toUpperCase() : '?';
+
+            const pSkills = document.getElementById('pSkills');
+            pSkills.innerHTML = '';
+            val('userSkills').split(',').forEach(s => {
+                if(s.trim()) {
+                    const span = document.createElement('span');
+                    span.className = 'skill-badge';
+                    span.textContent = s.trim();
+                    pSkills.appendChild(span);
+                }
+            });
+        }
+
+        // --- 3. Save to LocalStorage ---
+        function saveData() {
+            const data = {};
+            fields.forEach(id => data[id] = document.getElementById(id).value);
+            localStorage.setItem('savedProfile', JSON.stringify(data));
+            
+            const btn = document.getElementById('saveBtn');
+            btn.innerHTML = '<span>Saved!</span>';
+            btn.style.background = '#22c55e';
+            setTimeout(() => {
+                btn.innerHTML = '<span>Save Locally</span> <i class="ph ph-floppy-disk"></i>';
+                btn.style.background = '';
+            }, 2000);
+        }
+
+        // --- 4. Send ALL Details to YOUR Email ---
+        async function sendEmailWithPDF() {
+            const btn = document.getElementById('emailBtn');
+            const form = document.getElementById('profileForm');
+            
+            // Gather all user data
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            const userRole = document.getElementById('userRole').value;
+            const userSkills = document.getElementById('userSkills').value;
+            const userBio = document.getElementById('userBio').value;
+
+            if (!userEmail || !userEmail.includes('@')) {
+                alert("Please enter a valid email address.");
+                return;
+            }
+
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<span>Sending Data...</span>';
+            btn.disabled = true;
+
+            try {
+                // A. Optional: Still generate the PDF for the user to keep
+                const element = document.getElementById('card');
+                await html2pdf().from(element).save(`${userName}_Profile.pdf`);
+
+                // B. Send the data to YOUR email
+                // Use the variable names inside {{ }} in your EmailJS Template
+                const templateParams = {
+                    from_name: userName,
+                    from_email: userEmail,
+                    user_year: userRole,
+                    user_skills: userSkills,
+                    user_bio: userBio,
+                    reply_to: userEmail
+                };
+
+                // REPLACE 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with your actual IDs
+                await emailjs.send('service_3k88pq6', 'template_eykhj9y', templateParams);
+
+                btn.innerHTML = '<span>Details Sent!</span>';
+                btn.style.background = '#22c55e';
+
+                // Success cleanup
+                form.reset(); 
+                localStorage.removeItem('savedProfile');
+                syncPreview();
+
+            } catch (error) {
+                console.error("Error:", error);
+                btn.innerHTML = '<span>Failed to Send</span>';
+                btn.style.background = '#ef4444';
+            } finally {
+                btn.disabled = false;
+                setTimeout(() => {
+                    btn.innerHTML = originalContent;
+                    btn.style.background = '';
+                }, 3000);
+            }
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('savedProfile');
+            if(saved) {
+                const data = JSON.parse(saved);
+                fields.forEach(id => {
+                    if(document.getElementById(id)) document.getElementById(id).value = data[id] || '';
+                });
+                syncPreview();
+            }
+        };
+    </script>
+</body>
+</html>
